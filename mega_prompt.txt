@@ -1,0 +1,93 @@
+MEGA-PROMPT FOR LOVABLE.DEV & GEMINI
+=======================================
+
+ROLE:
+You are an expert Frontend Architect and Database Designer. Your task is to build a premium, highly aesthetic, fully functional Personal Productivity & Habit Tracker Dashboard called "HabitQuest". The application should feel premium, dynamic, and state-of-the-art using React, Tailwind CSS, Lucide Icons, and Supabase (PostgreSQL).
+
+APPLICATION OVERVIEW:
+HabitQuest is a personal productivity suite combining three core modules:
+1. Daily Habit Tracker (with streaks and completion logging)
+2. Pomodoro Focus Timer (with customizable intervals and focus log tracking)
+3. Kanban Task Board (for managing daily tasks across Todo, In Progress, and Completed states)
+
+The dashboard should aggregate stats from these modules, showing:
+- Habit completion rate today
+- Total focused time today
+- Task completion ratio (Completed / Total)
+- Streak visualizer
+
+DESIGN AESTHETICS:
+- Sleek dark-mode first design system (Deep Slate/Indigo/Violet theme).
+- Modern glassmorphism look (translucent backdrops, subtle white borders, soft glows).
+- Harmonic gradients (e.g., Violet to Indigo for active items, Emerald to Teal for success, Amber to Rose for pomodoro timer).
+- Rich micro-animations: Hover transitions on buttons/cards, scaling transitions on modals, progress bar loading animations.
+- Fully responsive layout: Compact grids for desktop, single-column collapsible views for mobile.
+
+---
+
+DATABASE SCHEMA (SUPABASE / POSTGRESQL):
+
+Please generate the SQL script to create these tables, configure Row Level Security (RLS) with policies for authenticated users, and set up automatic timestamps.
+
+1. "habits" Table
+   - id: uuid (primary key, default: gen_random_uuid())
+   - user_id: uuid (foreign key to auth.users, default: auth.uid())
+   - title: text (not null)
+   - frequency: text (default: 'daily')
+   - streak: integer (default: 0)
+   - last_completed_date: date (nullable)
+   - created_at: timestamptz (default: now())
+
+2. "habit_logs" Table (tracks daily logs of habit completion)
+   - id: uuid (primary key, default: gen_random_uuid())
+   - habit_id: uuid (foreign key to habits, cascade on delete)
+   - completed_date: date (not null, default: current_date)
+   - created_at: timestamptz (default: now())
+
+3. "tasks" Table (Kanban items)
+   - id: uuid (primary key, default: gen_random_uuid())
+   - user_id: uuid (foreign key to auth.users, default: auth.uid())
+   - title: text (not null)
+   - status: text (not null, default: 'todo' - 'todo', 'in_progress', 'completed')
+   - priority: text (default: 'medium' - 'low', 'medium', 'high')
+   - due_date: date (nullable)
+   - created_at: timestamptz (default: now())
+
+4. "pomodoro_logs" Table
+   - id: uuid (primary key, default: gen_random_uuid())
+   - user_id: uuid (foreign key to auth.users, default: auth.uid())
+   - duration_minutes: integer (not null)
+   - completed_at: timestamptz (default: now())
+
+---
+
+FRONTEND COMPONENT & INTERACTION LOGIC:
+
+1. App Layout & Dashboard Header
+   - A modern sidebar or navbar showing App Name, User Status, and a "Database Settings" modal trigger.
+   - Quick stat cards displaying completion rates, active streak, and Pomodoro totals.
+   - Visual charts (bar/pie charts) representing productivity ratios.
+
+2. Daily Habit Tracker Component
+   - Add new habits (input bar with category/frequency selectors).
+   - List habits with a circular progress checkbox to mark done.
+   - Dynamic streak tracker (e.g. fire icon 🔥 with count). Completing a habit updates the database, inserts a log, and increments the streak. Unchecking decrements it.
+
+3. Pomodoro Timer Component
+   - Circular countdown timer showing remaining minutes/seconds.
+   - Selectable Modes: "Focus" (25 mins), "Short Break" (5 mins), "Long Break" (15 mins).
+   - Interactive Control buttons: Start, Pause, Reset.
+   - When timer reaches 0, play a clean notification sound and automatically log a finished Pomodoro session to Supabase.
+
+4. Kanban Task Board Component
+   - Three swimlanes: Todo, In Progress, Completed.
+   - Add new tasks with title, priority tags (Low/Medium/High), and due date.
+   - Simple drag-and-drop or clickable arrows to shift tasks between columns.
+   - Action to delete or edit tasks.
+
+5. Supabase Connection & State Management
+   - Implement Supabase Client connection using environment credentials.
+   - Fallback gracefully: If Supabase connection fails or credentials aren't set, fallback to storing data in LocalStorage. Show a friendly banner: "Running on local database mode. Connect Supabase to sync data."
+   - Connection credentials modal allowing the user to input their custom Supabase URL and Anon Key.
+
+Please generate a fully responsive, visually stunning single-page React app with Tailwind CSS styling and Supabase client code matching this prompt.

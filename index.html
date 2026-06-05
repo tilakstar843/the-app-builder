@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitQuest - Premium Habit & Productivity Dashboard</title>
+    <meta name="description" content="A premium, full-stack habit tracker, Pomodoro timer, and Kanban task manager built with Supabase and modern glassmorphism.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Supabase JS Client CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-icon">🔥</div>
+                <h1>HabitQuest</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#habits-section" class="nav-item" data-tab="habits">
+                    <i data-lucide="check-circle"></i>
+                    <span>Habits</span>
+                </a>
+                <a href="#pomodoro-section" class="nav-item" data-tab="pomodoro">
+                    <i data-lucide="timer"></i>
+                    <span>Pomodoro</span>
+                </a>
+                <a href="#tasks-section" class="nav-item" data-tab="tasks">
+                    <i data-lucide="kanban"></i>
+                    <span>Kanban Board</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="open-settings-btn" class="settings-btn">
+                    <i data-lucide="settings"></i>
+                    <span>Database Settings</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title-container">
+                    <h2 id="welcome-message">Hello, Achiever!</h2>
+                    <p class="header-subtitle">Ready to conquer your goals today?</p>
+                </div>
+                <div class="header-status">
+                    <div id="connection-badge" class="badge badge-local">
+                        <span class="badge-dot"></span>
+                        <span class="badge-text">Local Storage Mode</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Notification Banner -->
+            <div id="connection-banner" class="connection-banner">
+                <p>⚡ You are in Local Offline Mode. <a href="#" id="banner-connect-link">Connect to Supabase</a> to save data securely to your database.</p>
+            </div>
+
+            <!-- Dashboard Overview Stats -->
+            <section class="stats-grid">
+                <div class="stat-card card-gradient-violet">
+                    <div class="stat-icon-wrapper">
+                        <i data-lucide="calendar"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Daily Habits Done</span>
+                        <h3 id="habit-completion-stat">0/0</h3>
+                        <div class="stat-progress-bar-container">
+                            <div id="habit-progress-bar" class="stat-progress-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card card-gradient-rose">
+                    <div class="stat-icon-wrapper">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Pomodoro Focus Time</span>
+                        <h3 id="focus-time-stat">0m</h3>
+                        <span class="stat-subtext" id="focus-sessions-count">0 sessions logged</span>
+                    </div>
+                </div>
+
+                <div class="stat-card card-gradient-emerald">
+                    <div class="stat-icon-wrapper">
+                        <i data-lucide="check-square"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Kanban Tasks Completed</span>
+                        <h3 id="task-completion-stat">0%</h3>
+                        <span class="stat-subtext" id="task-ratio-text">0 of 0 tasks done</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Grid Modules -->
+            <div class="dashboard-grid">
+                
+                <!-- 1. HABITS TRACKER PANEL -->
+                <section id="habits-section" class="panel habits-panel">
+                    <div class="panel-header">
+                        <div class="panel-title-wrapper">
+                            <i data-lucide="check-circle" class="panel-icon icon-violet"></i>
+                            <h3>Habit Tracker</h3>
+                        </div>
+                        <button id="add-habit-btn" class="btn btn-primary btn-sm">
+                            <i data-lucide="plus"></i> Add Habit
+                        </button>
+                    </div>
+                    
+                    <div class="habit-list-container">
+                        <ul id="habit-list" class="habit-list">
+                            <!-- Dynamic Habits Load Here -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 2. POMODORO TIMER PANEL -->
+                <section id="pomodoro-section" class="panel pomodoro-panel">
+                    <div class="panel-header">
+                        <div class="panel-title-wrapper">
+                            <i data-lucide="timer" class="panel-icon icon-rose"></i>
+                            <h3>Pomodoro Timer</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="pomodoro-timer-container">
+                        <!-- Mode Selectors -->
+                        <div class="timer-modes">
+                            <button class="timer-mode-btn active" data-mode="focus">Focus</button>
+                            <button class="timer-mode-btn" data-mode="short">Short Break</button>
+                            <button class="timer-mode-btn" data-mode="long">Long Break</button>
+                        </div>
+                        
+                        <!-- Visual Circular Progress Timer -->
+                        <div class="circular-timer-wrapper">
+                            <svg class="timer-svg" viewBox="0 0 100 100">
+                                <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+                                <circle id="timer-progress" class="timer-circle-progress" cx="50" cy="50" r="45"></circle>
+                            </svg>
+                            <div class="timer-display-content">
+                                <div id="timer-countdown" class="timer-digits">25:00</div>
+                                <div id="timer-status-text" class="timer-state-label">Stay Focused</div>
+                            </div>
+                        </div>
+
+                        <!-- Timer Controls -->
+                        <div class="timer-controls">
+                            <button id="timer-play-btn" class="timer-ctrl-btn btn-play" aria-label="Start Timer">
+                                <i data-lucide="play"></i>
+                            </button>
+                            <button id="timer-pause-btn" class="timer-ctrl-btn btn-pause hidden" aria-label="Pause Timer">
+                                <i data-lucide="pause"></i>
+                            </button>
+                            <button id="timer-reset-btn" class="timer-ctrl-btn btn-reset" aria-label="Reset Timer">
+                                <i data-lucide="rotate-ccw"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Audio settings -->
+                        <div class="audio-control">
+                            <label for="sound-toggle" class="audio-label">
+                                <i data-lucide="volume-2" class="audio-icon"></i>
+                                <span>Alert Sound</span>
+                            </label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="sound-toggle" checked>
+                                <span class="slider"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 3. KANBAN TASK BOARD -->
+            <section id="tasks-section" class="panel tasks-panel">
+                <div class="panel-header">
+                    <div class="panel-title-wrapper">
+                        <i data-lucide="kanban" class="panel-icon icon-emerald"></i>
+                        <h3>Kanban Task Board</h3>
+                    </div>
+                    <button id="add-task-btn" class="btn btn-primary btn-sm">
+                        <i data-lucide="plus"></i> Add Task
+                    </button>
+                </div>
+                
+                <div class="kanban-board">
+                    <!-- Column 1: To Do -->
+                    <div class="kanban-column" id="col-todo" data-status="todo">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="column-badge badge-todo"></span>
+                                <h4>To Do</h4>
+                            </div>
+                            <span class="column-count" id="count-todo">0</span>
+                        </div>
+                        <div class="column-cards" id="cards-todo">
+                            <!-- Cards Load Dynamically -->
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2: In Progress -->
+                    <div class="kanban-column" id="col-in_progress" data-status="in_progress">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="column-badge badge-progress"></span>
+                                <h4>In Progress</h4>
+                            </div>
+                            <span class="column-count" id="count-in_progress">0</span>
+                        </div>
+                        <div class="column-cards" id="cards-in_progress">
+                            <!-- Cards Load Dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Completed -->
+                    <div class="kanban-column" id="col-completed" data-status="completed">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="column-badge badge-completed"></span>
+                                <h4>Completed</h4>
+                            </div>
+                            <span class="column-count" id="count-completed">0</span>
+                        </div>
+                        <div class="column-cards" id="cards-completed">
+                            <!-- Cards Load Dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL 1: ADD HABIT MODAL -->
+    <div id="add-habit-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4>Add New Habit</h4>
+                <button class="close-modal-btn" data-modal="add-habit-modal">&times;</button>
+            </div>
+            <form id="add-habit-form" class="modal-form">
+                <div class="form-group">
+                    <label for="habit-title">Habit Title</label>
+                    <input type="text" id="habit-title" required placeholder="e.g., Read a book, Workout, Code">
+                </div>
+                <div class="form-group">
+                    <label for="habit-frequency">Frequency</label>
+                    <select id="habit-frequency">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-modal="add-habit-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD TASK MODAL -->
+    <div id="add-task-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4>Add New Task</h4>
+                <button class="close-modal-btn" data-modal="add-task-modal">&times;</button>
+            </div>
+            <form id="add-task-form" class="modal-form">
+                <div class="form-group">
+                    <label for="task-title">Task Title</label>
+                    <input type="text" id="task-title" required placeholder="e.g., Implement DB integration, Run migrations">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-due-date">Due Date</label>
+                        <input type="date" id="task-due-date">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-modal="add-task-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: SUPABASE CREDENTIALS MODAL -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h4>Supabase Database Connection</h4>
+                <button class="close-modal-btn" data-modal="settings-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="settings-desc">Enter your Supabase credentials here to sync your dashboard with your PostgreSQL database. Run the SQL schema script in your project first.</p>
+                <form id="settings-form" class="modal-form">
+                    <div class="form-group">
+                        <label for="supabase-url">Supabase Project URL</label>
+                        <input type="url" id="supabase-url" placeholder="https://your-project-id.supabase.co" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="supabase-key">Supabase Anon Key</label>
+                        <input type="password" id="supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required>
+                    </div>
+                    <div class="connection-status-msg" id="db-test-result"></div>
+                    <div class="modal-footer">
+                        <button type="button" id="disconnect-db-btn" class="btn btn-danger hidden">Disconnect Database</button>
+                        <button type="button" id="test-db-btn" class="btn btn-secondary">Test Connection</button>
+                        <button type="submit" class="btn btn-primary">Save & Connect</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
